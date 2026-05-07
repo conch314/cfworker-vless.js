@@ -1,0 +1,70 @@
+cfworker-vless.js is a Project that implementation a Vless proxy based on Cloudflare Worker.
+
+ > Support NAT64/ProxyIP to bypass Cloudflare CDN network restrictions.
+ > UDP only support DNS 53 port.
+ > Flow control can be used to alleviate CPU time limits.
+ > ECH (Encrypted Client Hello) can be used to resolve SNI blocking/bad issues (client).
+
+Intention
+
+ Used to circumvent regulatory restrictions, such as firewall restrictions in China,
+ Russia, and Iran, as well as content restrictions in the European Union.
+
+NAT64
+
+ |NAT64 prefix            |Provider      |       Country / City     |
+ |------------------------|--------------|--------------------------|
+ |2602:fc59:b0:64::       |ZTVI          |         U.S.A / Fremont  |
+ |2602:fc59:11:64::       |ZTVI          |         U.S.A / Chicago  |
+ |2a02:898:146:64::       |IPng          |   Netherlands / Amsterdam|
+ |2001:67c:2b0:db32::     |Trex          |       Finland / Helsinki |
+ |2a01:4f9:c010:3f02:64:: |Kasper Dupont |       Finland / Helsinki |
+ |2a00:1098:2b::1:        |Kasper Dupont |United Kingdom / London   |
+ |2a00:1098:2c::5:        |Kasper Dupont |United Kingdom / London   |
+ |2001:67c:2960:6464::    |level66 !!!   |       Germany / Berlin   |
+
+ !!! There are limitation
+
+Variable
+
+ |Variable         |Description                               |
+ |-----------------|------------------------------------------|
+ |opt_uuid         |vless userid                              |
+ |opt_dohurl       |used for UDP:53 dns query (DoH)           |
+ |opt_prefix64     |NAT64 proxy prefix ip                     |
+ |opt_proxyip      |reverse proxy ip                          |
+ |opt_proxyip_port |reverse proxy port                        |
+ |opt_flowu_ctl    |flow upload control threshold (byte/K/M)  |
+ |opt_flowd_ctl    |flow download control threshold (byte/K/M)|
+
+ opt_prefix64 < env.opt_prefix64 < url prefix64 -- empty value disable NAT64
+ opt_proxyip < env.opt_proxyip < url proxyip < NAT64 -- empty value disable proxyip
+ opt_proxyip_port < env.opt_proxyip_port < url proxyip_port -- empty value use remote
+
+ opt_flowu_ctl < env.opt_flowu_ctl < url flowu_ctl -- empty value default
+ opt_flowd_ctl < env.opt_flowd_ctl < url flowd_ctl -- empty value default
+
+ is_fproxyip=1 -- force use NAT64/ProxyIP (Test use, all traffic is relayed through NAT64)
+
+ ws_path config prefix64: /?ed=2048&prefix64=2602:fc59:11:64::
+ ws_path config proxyip: /?ed=2048&prefix64=&proxyip=<ProxyIP>&proxyip_port=
+
+Tools
+
+ clash-proxy-yaml.sh -- generate the Clash proxy YAML config for cfworker-vless.js
+
+Reference
+
+ EDtunne of 3Kmfi6HP
+  ref_worker.js
+   https://github.com/3Kmfi6HP/EDtunne
+
+Src
+
+ ref_worker.js   -- Reference implementation
+ worker.js       -- Vless implementation
+ worker_limit.js -- Vless implementation with speed limit
+
+Licenses
+
+ GPLv3
