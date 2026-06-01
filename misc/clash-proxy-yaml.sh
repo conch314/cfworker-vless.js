@@ -12,6 +12,7 @@ opt_prefix64=
 url_proxyip=
 opt_proxyip_port=
 opt_ech='cloudflare-ech.com'
+opt_is_ech=
 opt_is_no_rules=
 
 clash_yaml_rules() {
@@ -9643,7 +9644,7 @@ EOF
 		is_proxyip_port=
 		prefix_name=
 		url_params=
-		is_ech=
+		is_ech=$opt_is_ech
 
 		server=$host
 		if test "x$opt_preip" != "x"; then
@@ -9859,7 +9860,8 @@ Usages: $0 <OPTIONS...>
  -prefix64 <nat64 prefix>           # default prefix64 added to url
  -proxyip <proxyip>                 # default proxyip added to url
  -proxyip_port <port>               # default proxyip port added to url
- -ech <server>                      # default ech query server (cloudflare-ech.com)
+ -ech <server>                      # default ech query server ($opt_ech)
+ -is_ech                            # default enable ech
  -no-rules                          # no output rules
  -h,-?,--help                       # display help
 
@@ -9947,6 +9949,9 @@ main() {
 		;;
 		-ech)
 			is_opt_ech_status=1
+		;;
+		-is_ech)
+			opt_is_ech=1
 		;;
 		-no-rules)
 			opt_is_no_rules=1
